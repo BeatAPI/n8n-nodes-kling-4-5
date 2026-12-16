@@ -3,15 +3,17 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const workflow = JSON.parse(readFileSync(new URL('../workflows/kling-5-native-http-workflow.json', import.meta.url)));
-const nodes = new Map(workflow.nodes.map(node => [node.name, node]));
+const workflow = JSON.parse(readFileSync(new URL('../workflows/kling-4-5-native-http-workflow.json', import.meta.url)));
+const nodes = new Map(workflow.nodes.map((node) => [node.name, node]));
 const next = (name, output) => workflow.connections[name].main[output][0].node;
 
 function expression(value, response) {
-  const settings = { deadline: Date.now() + 60000, BEATAPI_MODEL: "kling-v4", prompt: 'Coastal cliffs' };
+  const settings = { deadline: Date.now() + 60000, BEATAPI_MODEL: 'kling-v4.5-preview', prompt: 'Basalt cliffs' };
   return runInNewContext('(' + value.slice(3, -2) + ')', {
-    $json: response, $: () => ({ first: () => ({ json: settings }) }),
-    $workflow: { id: 'workflow' }, $execution: { id: 'execution' }
+    $json: response,
+    $: () => ({ first: () => ({ json: settings }) }),
+    $workflow: { id: 'workflow' },
+    $execution: { id: 'execution' },
   });
 }
 
@@ -20,14 +22,17 @@ function branch(name, statusCode, data) {
   return next(name, expression(check, { statusCode, body: { data } }) ? 0 : 1);
 }
 
-test('workflow uses native nodes and credential-backed video gateway requests', () => {
+test('workflow uses native nodes and credential-backed Kling 4.5 Preview gateway requests', () => {
   assert.match(workflow.id, /^[a-zA-Z0-9]+$/);
   for (const node of nodes.values()) assert.ok(node.type.startsWith('n8n-nodes-base.'));
   for (const { main } of Object.values(workflow.connections))
     for (const edge of main.flat()) assert.ok(nodes.has(edge.node));
-  const create = nodes.get('Create image').parameters;
+  const create = nodes.get('Create video').parameters;
   assert.equal(create.url, 'https://api.beatapi.io/v1/videos/tasks');
-  assert.equal(expression(create.jsonBody).model, "kling-v4");
+  const createBody = expression(create.jsonBody);
+  assert.equal(createBody.model, 'kling-v4.5-preview');
+  assert.equal(createBody.resolution, '1080p');
+  assert.equal(createBody.generate_audio, true);
   assert.equal(create.headerParameters.parameters[0].name, 'Idempotency-Key');
   assert.equal(expression(create.headerParameters.parameters[0].value), 'video-workflow-execution');
   const poll = nodes.get('Get task').parameters;
@@ -40,15 +45,18 @@ test('workflow uses native nodes and credential-backed video gateway requests', 
 });
 
 test('submission validates the task ID and only retries transient failures', () => {
-  assert.equal(branch('Created?', 202, { id: 'task' }), 'Accepted task');
+  assert.equal(branch('Created?', 201, { id: 'task' }), 'Accepted task');
   assert.equal(branch('Created?', 200, {}), 'Retry create?');
   for (const code of [429, 503]) assert.equal(branch('Retry create?', code), 'Wait before submit retry');
   assert.equal(branch('Retry create?', 401), 'Create error');
 });
 
 test('poll retries running and throttled tasks but stops on terminal failures', () => {
-  assert.equal(branch('Image ready?', 200, { status: 'succeeded', output: { media: [{ url: 'https://example.org/video.mp4' }] } }), 'Image result');
-  assert.equal(branch('Poll again?', 200, { status: 'running' }), 'Wait before poll');
+  assert.equal(
+    branch('Video ready?', 200, { status: 'succeeded', output: { media: [{ url: 'https://example.org/video.mp4' }] } }),
+    'Video result',
+  );
+  assert.equal(branch('Poll again?', 200, { status: 'processing' }), 'Wait before poll');
   for (const code of [429, 503]) assert.equal(branch('Poll again?', code), 'Wait before poll');
   for (const response of [[401], [404], [200, { status: 'failed' }], [200, { status: 'canceled' }]]) {
     assert.equal(branch('Poll again?', ...response), 'Task error');

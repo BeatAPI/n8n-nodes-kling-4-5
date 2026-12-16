@@ -1,5 +1,5 @@
 {
-  "name": "BeatAPI Kling 5 Quickstart",
+  "name": "BeatAPI Kling 4.5 Preview Quickstart",
   "nodes": [
     {
       "parameters": {},
@@ -7,29 +7,25 @@
       "name": "When clicking Execute Workflow",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [
-        240,
-        300
-      ]
+      "position": [240, 300]
     },
     {
       "parameters": {
         "operation": "generate",
-        "model": "kling-v4",
-        "prompt": "Golden-hour drone tracking shot over sunlit coastal cliffs with realistic ocean sound.",
-        "resolution": "720p",
+        "model": "kling-v4.5-preview",
+        "prompt": "Waves crash against a basalt cliff at dusk, white spray in warm golden light, the camera slowly pushes in.",
+        "draft": false,
+        "resolution": "1080p",
         "aspectRatio": "16:9",
-        "duration": 5,
+        "duration": 8,
+        "generateAudio": true,
         "waitUntilDone": true
       },
       "id": "10000000-0000-4000-8000-000000000002",
-      "name": "BeatAPI Kling 5",
-      "type": "n8n-nodes-kling-5.n8nnodeskling5",
+      "name": "BeatAPI Kling 4.5 Preview",
+      "type": "n8n-nodes-kling-4-5.beatApiKling45",
       "typeVersion": 1,
-      "position": [
-        520,
-        300
-      ],
+      "position": [520, 300],
       "credentials": {
         "beatApiApi": {
           "id": "REPLACE_WITH_YOUR_BEATAPI_CREDENTIAL_ID",
@@ -43,7 +39,7 @@
       "main": [
         [
           {
-            "node": "BeatAPI Kling 5",
+            "node": "BeatAPI Kling 4.5 Preview",
             "type": "main",
             "index": 0
           }

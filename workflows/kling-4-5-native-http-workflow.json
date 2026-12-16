@@ -1,45 +1,39 @@
 {
-  "id": "kling5native2026",
-  "name": "kling-5 video generation with native HTTP",
+  "id": "kling45native2026",
+  "name": "Kling 4.5 Preview video generation with native HTTP",
   "nodes": [
     {
       "id": "9718afa2-1164-44c4-a01f-508ad46c6e6a",
       "name": "Start",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [
-        0,
-        0
-      ],
+      "position": [0, 0],
       "parameters": {}
     },
     {
       "id": "446391a9-834d-47ae-81b5-dbf400d0851e",
-      "name": "Image settings",
+      "name": "Video settings",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [
-        220,
-        0
-      ],
+      "position": [220, 0],
       "parameters": {
         "assignments": {
           "assignments": [
             {
               "name": "prompt",
-              "value": "Golden-hour drone tracking shot over sunlit coastal cliffs with natural ocean sound.",
+              "value": "Waves crash against a basalt cliff at dusk, white spray in warm golden light, the camera slowly pushes in.",
               "type": "string",
               "id": "99532fb9-11a7-4c2b-8d7a-adcd2fb99c87"
             },
             {
               "name": "BEATAPI_MODEL",
-              "value": "kling-v4",
+              "value": "kling-v4.5-preview",
               "type": "string",
               "id": "387e5466-bd1a-4870-9785-9e7305d136bd"
             },
             {
               "name": "deadline",
-              "value": "={{ Date.now() + 600000 }}",
+              "value": "={{ Date.now() + 900000 }}",
               "type": "number",
               "id": "104b6d8d-b9ab-4816-b8d7-c1bb1a5af788"
             }
@@ -50,13 +44,10 @@
     },
     {
       "id": "d465d853-ae99-40ee-acb5-8ff61d1be2f2",
-      "name": "Create image",
+      "name": "Create video",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [
-        440,
-        0
-      ],
+      "position": [440, 0],
       "parameters": {
         "method": "POST",
         "url": "https://api.beatapi.io/v1/videos/tasks",
@@ -73,7 +64,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ { model: $('Image settings').first().json.BEATAPI_MODEL, prompt: $('Image settings').first().json.prompt, duration: 5, resolution: '720p', aspect_ratio: '16:9' } }}",
+        "jsonBody": "={{ { model: $('Video settings').first().json.BEATAPI_MODEL, prompt: $('Video settings').first().json.prompt, duration: 8, resolution: '1080p', aspect_ratio: '16:9', generate_audio: true } }}",
         "options": {
           "timeout": 30000,
           "redirect": {
@@ -96,10 +87,7 @@
       "name": "Created?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [
-        660,
-        0
-      ],
+      "position": [660, 0],
       "parameters": {
         "conditions": {
           "options": {
@@ -130,10 +118,7 @@
       "name": "Retry create?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [
-        660,
-        240
-      ],
+      "position": [660, 240],
       "parameters": {
         "conditions": {
           "options": {
@@ -164,13 +149,10 @@
       "name": "Wait before submit retry",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
-      "position": [
-        440,
-        260
-      ],
+      "position": [440, 260],
       "parameters": {
         "resume": "timeInterval",
-        "amount": "={{ (() => {\n  const hint = $json.headers?.['retry-after'];\n  const seconds = hint == null ? Number($json.body?.data?.poll_after_seconds ?? 6)\n    : Number.isFinite(Number(hint)) ? Number(hint) : (Date.parse(hint) - Date.now()) / 1000;\n  const remaining = ($('Image settings').first().json.deadline - Date.now()) / 1000;\n  return Math.max(0.1, Math.min(remaining, Number.isFinite(seconds) ? Math.max(1, seconds) : 6));\n})() }}",
+        "amount": "={{ (() => {\n  const hint = $json.headers?.['retry-after'];\n  const seconds = hint == null ? Number($json.body?.data?.poll_after_seconds ?? 8)\n    : Number.isFinite(Number(hint)) ? Number(hint) : (Date.parse(hint) - Date.now()) / 1000;\n  const remaining = ($('Video settings').first().json.deadline - Date.now()) / 1000;\n  return Math.max(0.1, Math.min(remaining, Number.isFinite(seconds) ? Math.max(1, seconds) : 8));\n})() }}",
         "unit": "seconds"
       },
       "webhookId": "41ad1ad9-e826-4617-b0a3-1f23f332a87f"
@@ -180,10 +162,7 @@
       "name": "Submit time left?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [
-        220,
-        260
-      ],
+      "position": [220, 260],
       "parameters": {
         "conditions": {
           "options": {
@@ -195,7 +174,7 @@
           "conditions": [
             {
               "id": "f4fd9d72-fecd-4fac-964f-028fe3bc1ee6",
-              "leftValue": "={{ Date.now() < $('Image settings').first().json.deadline }}",
+              "leftValue": "={{ Date.now() < $('Video settings').first().json.deadline }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -214,12 +193,9 @@
       "name": "Submit expired",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
-      "position": [
-        220,
-        480
-      ],
+      "position": [220, 480],
       "parameters": {
-        "errorMessage": "={{ 'Image submission timed out. Check your BeatAPI task history before starting another execution.' }}"
+        "errorMessage": "={{ 'Video submission timed out. Check your BeatAPI task history before starting another execution.' }}"
       }
     },
     {
@@ -227,12 +203,9 @@
       "name": "Create error",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
-      "position": [
-        900,
-        430
-      ],
+      "position": [900, 430],
       "parameters": {
-        "errorMessage": "={{ 'Create image (HTTP ' + $json.statusCode + '): ' + ($json.body?.error?.message || $json.body?.data?.error?.message || $json.body?.data?.error_message || $json.body?.data?.status || 'unexpected response') }}"
+        "errorMessage": "={{ 'Create video (HTTP ' + $json.statusCode + '): ' + ($json.body?.error?.message || $json.body?.data?.error?.message || $json.body?.data?.error_message || $json.body?.data?.status || 'unexpected response') }}"
       }
     },
     {
@@ -240,10 +213,7 @@
       "name": "Accepted task",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [
-        900,
-        0
-      ],
+      "position": [900, 0],
       "parameters": {
         "assignments": {
           "assignments": []
@@ -257,13 +227,10 @@
       "name": "Wait before poll",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
-      "position": [
-        1110,
-        0
-      ],
+      "position": [1110, 0],
       "parameters": {
         "resume": "timeInterval",
-        "amount": "={{ (() => {\n  const hint = $json.headers?.['retry-after'];\n  const seconds = hint == null ? Number($json.body?.data?.poll_after_seconds ?? 6)\n    : Number.isFinite(Number(hint)) ? Number(hint) : (Date.parse(hint) - Date.now()) / 1000;\n  const remaining = ($('Image settings').first().json.deadline - Date.now()) / 1000;\n  return Math.max(0.1, Math.min(remaining, Number.isFinite(seconds) ? Math.max(1, seconds) : 6));\n})() }}",
+        "amount": "={{ (() => {\n  const hint = $json.headers?.['retry-after'];\n  const seconds = hint == null ? Number($json.body?.data?.poll_after_seconds ?? 8)\n    : Number.isFinite(Number(hint)) ? Number(hint) : (Date.parse(hint) - Date.now()) / 1000;\n  const remaining = ($('Video settings').first().json.deadline - Date.now()) / 1000;\n  return Math.max(0.1, Math.min(remaining, Number.isFinite(seconds) ? Math.max(1, seconds) : 8));\n})() }}",
         "unit": "seconds"
       },
       "webhookId": "7281e872-1f87-4d65-baf6-5416d89873bc"
@@ -273,10 +240,7 @@
       "name": "Poll time left?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [
-        1330,
-        0
-      ],
+      "position": [1330, 0],
       "parameters": {
         "conditions": {
           "options": {
@@ -288,7 +252,7 @@
           "conditions": [
             {
               "id": "fc9269ef-da5d-46f3-b124-0a82b6273d5c",
-              "leftValue": "={{ Date.now() < $('Image settings').first().json.deadline }}",
+              "leftValue": "={{ Date.now() < $('Video settings').first().json.deadline }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -307,10 +271,7 @@
       "name": "Get task",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [
-        1550,
-        0
-      ],
+      "position": [1550, 0],
       "parameters": {
         "method": "GET",
         "url": "=https://api.beatapi.io/v1/tasks/{{ encodeURIComponent($('Accepted task').first().json.body.data.id) }}",
@@ -334,13 +295,10 @@
     },
     {
       "id": "a69b5b87-fc08-46dd-8a11-1f689ea29889",
-      "name": "Image ready?",
+      "name": "Video ready?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [
-        1770,
-        0
-      ],
+      "position": [1770, 0],
       "parameters": {
         "conditions": {
           "options": {
@@ -368,13 +326,10 @@
     },
     {
       "id": "ea46d894-9eb8-4087-88d5-f1707621471d",
-      "name": "Image result",
+      "name": "Video result",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [
-        1990,
-        -60
-      ],
+      "position": [1990, -60],
       "parameters": {
         "assignments": {
           "assignments": [
@@ -385,7 +340,7 @@
               "id": "7a0f8a53-83f5-46a4-997e-21ea52402138"
             },
             {
-              "name": "image_url",
+              "name": "video_url",
               "value": "={{ $json.body.data.output.media?.[0]?.url || $json.body.data.output.url }}",
               "type": "string",
               "id": "e81ab93f-c458-48b1-80b4-3d0a71a4b414"
@@ -400,10 +355,7 @@
       "name": "Poll again?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [
-        1770,
-        240
-      ],
+      "position": [1770, 240],
       "parameters": {
         "conditions": {
           "options": {
@@ -434,10 +386,7 @@
       "name": "Task error",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
-      "position": [
-        1990,
-        310
-      ],
+      "position": [1990, 310],
       "parameters": {
         "errorMessage": "={{ 'Task ' + $('Accepted task').first().json.body.data.id + ' (HTTP ' + $json.statusCode + '): ' + ($json.body?.error?.message || $json.body?.data?.error?.message || $json.body?.data?.error_message || $json.body?.data?.status || 'unexpected response') }}"
       }
@@ -447,10 +396,7 @@
       "name": "Poll expired",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
-      "position": [
-        1330,
-        420
-      ],
+      "position": [1330, 420],
       "parameters": {
         "errorMessage": "={{ 'Polling timed out. Resume GET /v1/tasks/' + $('Accepted task').first().json.body.data.id }}"
       }
@@ -458,188 +404,60 @@
   ],
   "connections": {
     "Start": {
-      "main": [
-        [
-          {
-            "node": "Image settings",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+      "main": [[{ "node": "Video settings", "type": "main", "index": 0 }]]
     },
-    "Image settings": {
-      "main": [
-        [
-          {
-            "node": "Create image",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+    "Video settings": {
+      "main": [[{ "node": "Create video", "type": "main", "index": 0 }]]
     },
-    "Create image": {
-      "main": [
-        [
-          {
-            "node": "Created?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+    "Create video": {
+      "main": [[{ "node": "Created?", "type": "main", "index": 0 }]]
     },
     "Created?": {
       "main": [
-        [
-          {
-            "node": "Accepted task",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Retry create?",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        [{ "node": "Accepted task", "type": "main", "index": 0 }],
+        [{ "node": "Retry create?", "type": "main", "index": 0 }]
       ]
     },
     "Retry create?": {
       "main": [
-        [
-          {
-            "node": "Wait before submit retry",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Create error",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        [{ "node": "Wait before submit retry", "type": "main", "index": 0 }],
+        [{ "node": "Create error", "type": "main", "index": 0 }]
       ]
     },
     "Wait before submit retry": {
-      "main": [
-        [
-          {
-            "node": "Submit time left?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+      "main": [[{ "node": "Submit time left?", "type": "main", "index": 0 }]]
     },
     "Submit time left?": {
       "main": [
-        [
-          {
-            "node": "Create image",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Submit expired",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        [{ "node": "Create video", "type": "main", "index": 0 }],
+        [{ "node": "Submit expired", "type": "main", "index": 0 }]
       ]
     },
     "Accepted task": {
-      "main": [
-        [
-          {
-            "node": "Wait before poll",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+      "main": [[{ "node": "Wait before poll", "type": "main", "index": 0 }]]
     },
     "Wait before poll": {
-      "main": [
-        [
-          {
-            "node": "Poll time left?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+      "main": [[{ "node": "Poll time left?", "type": "main", "index": 0 }]]
     },
     "Poll time left?": {
       "main": [
-        [
-          {
-            "node": "Get task",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Poll expired",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        [{ "node": "Get task", "type": "main", "index": 0 }],
+        [{ "node": "Poll expired", "type": "main", "index": 0 }]
       ]
     },
     "Get task": {
-      "main": [
-        [
-          {
-            "node": "Image ready?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
+      "main": [[{ "node": "Video ready?", "type": "main", "index": 0 }]]
     },
-    "Image ready?": {
+    "Video ready?": {
       "main": [
-        [
-          {
-            "node": "Image result",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Poll again?",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        [{ "node": "Video result", "type": "main", "index": 0 }],
+        [{ "node": "Poll again?", "type": "main", "index": 0 }]
       ]
     },
     "Poll again?": {
       "main": [
-        [
-          {
-            "node": "Wait before poll",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Task error",
-            "type": "main",
-            "index": 0
-          }
-        ]
+        [{ "node": "Wait before poll", "type": "main", "index": 0 }],
+        [{ "node": "Task error", "type": "main", "index": 0 }]
       ]
     }
   },
@@ -648,5 +466,5 @@
     "executionOrder": "v1"
   },
   "pinData": {},
-  "versionId": "2445f28b-d5c9-41e5-a62a-f216fadf67c7"
+  "versionId": "39e4c510-81c9-4e11-94c8-2f61b4a0d822"
 }

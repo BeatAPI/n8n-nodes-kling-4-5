@@ -1,17 +1,13 @@
-# Contributing to BeatAPI/n8n-nodes-kling-5
+# Contributing to BeatAPI/n8n-nodes-kling-4-5
 
-Thank you for helping improve **BeatAPI/n8n-nodes-kling-5**!
+Thank you for helping improve **BeatAPI/n8n-nodes-kling-4-5**!
 
 ## Development Guidelines
 
-1. **Follow the live BeatAPI OpenAPI contract:** all generation routes target `https://api.beatapi.io` with `Authorization: Bearer <BEATAPI_API_KEY>` and `Idempotency-Key` headers on `POST` requests.
-2. **Never commit secrets or real API keys:** use `.env` (gitignored) or environment variables for live testing.
-3. **Keep zero/minimal dependencies:** avoid adding heavy third-party HTTP libraries when stdlib `fetch` or `urllib.request` works cleanly.
-4. **Run the full test suite before opening a PR:** every pull request runs `.github/workflows/ci.yml` automatically.
+1. **Follow the live BeatAPI OpenAPI contract:** all generation calls target `https://api.beatapi.io/v1/videos/tasks` with `Authorization: Bearer <BEATAPI_API_KEY>` and `Idempotency-Key`. See [Kling 4.5 Preview API Reference](https://docs.beatapi.io/api-reference/video-api/kling-v4-5-preview).
+2. **Never commit secrets or real API keys:** store keys in n8n encrypted credentials (`BeatAPI API` or HTTP Bearer Auth).
+3. **Run `npm test` before opening a PR:** validates TypeScript build, `dist/` node & credential outputs, icon copy, and workflow tests.
 
 ## Reporting Issues
 
-Open an issue at [github.com/BeatAPI/n8n-nodes-kling-5/issues](https://github.com/BeatAPI/n8n-nodes-kling-5/issues) with:
-- Your runtime version (Node.js / Python / ComfyUI / n8n)
-- Redacted request payload (never include your API key)
-- The BeatAPI `task_id` or HTTP status code returned
+Open an issue at [github.com/BeatAPI/n8n-nodes-kling-4-5/issues](https://github.com/BeatAPI/n8n-nodes-kling-4-5/issues) with your n8n version, Node.js version, and redacted error output.

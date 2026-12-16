@@ -1,21 +1,20 @@
 {
-  "name": "n8n-nodes-kling-5",
-  "version": "1.2.0",
-  "description": "n8n community node for Kling 5 via BeatAPI (kling-v4): Kling 5 watchlist integration running today on BeatAPI live Kling v4 & v4 Flash (3–30s 1080p video, up to 10 keyframes, native audio).",
+  "name": "n8n-nodes-kling-4-5",
+  "version": "2.0.0",
+  "description": "n8n community node and native HTTP workflow for live Kling 4.5 Preview (kling-v4.5-preview) via BeatAPI — 4–45s 1080p video, synced stereo audio, first & last frames, and 480p Draft Mode to 1080p Final promotion.",
   "keywords": [
-    "kling-5",
-    "kling-5-0",
-    "kling-5-api",
-    "kling-v4",
-    "kling-4",
+    "kling-4-5",
+    "kling-4-5-preview",
+    "kling-v4-5",
+    "kling-4-5-api",
     "kling-ai",
     "kling-api",
+    "kling-v4",
     "ai-video",
     "ai-video-generation",
     "ai-video-generator",
     "text-to-video",
     "image-to-video",
-    "reference-to-video",
     "video-api",
     "beatapi",
     "n8n",
@@ -25,22 +24,28 @@
     "workflow-automation"
   ],
   "license": "MIT",
-  "homepage": "https://beatapi.io/kling-v4-api",
+  "homepage": "https://beatapi.io/kling-4.5-api",
   "author": {
     "name": "BeatAPI",
     "email": "support@beatapi.io"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/BeatAPI/n8n-nodes-kling-5.git"
+    "url": "https://github.com/BeatAPI/n8n-nodes-kling-4-5.git"
+  },
+  "bugs": {
+    "url": "https://github.com/BeatAPI/n8n-nodes-kling-4-5/issues"
   },
   "main": "index.js",
   "scripts": {
-    "build": "tsc",
-    "test": "tsc --noEmit"
+    "build": "tsc && node -e \"require('fs').copyFileSync('nodes/BeatApiKling45/beatapi.svg','dist/nodes/BeatApiKling45/beatapi.svg')\"",
+    "test": "npm run build && node tests/verify-package.mjs && node --test tests/native-workflow.test.mjs"
   },
   "files": [
-    "dist"
+    "dist",
+    "workflows",
+    "README.md",
+    "LICENSE"
   ],
   "n8n": {
     "n8nNodesApiVersion": 1,
@@ -48,7 +53,7 @@
       "dist/credentials/BeatApiApi.credentials.js"
     ],
     "nodes": [
-      "dist/nodes/BeatApiKling5/BeatApiKling5.node.js"
+      "dist/nodes/BeatApiKling45/BeatApiKling45.node.js"
     ]
   },
   "devDependencies": {
