@@ -1,18 +1,21 @@
 <p align="center">
   <a href="https://beatapi.io/kling-4.5-api">
-    <img src="assets/banner.svg" alt="Kling 4.5 Preview n8n Community Node by BeatAPI" width="100%" />
+    <img src="assets/banner.svg" alt="Kling 4.5 n8n Community Node" width="100%" />
   </a>
 </p>
 
-# n8n Community Node for Kling 4.5 Preview (by BeatAPI)
+# Kling 4.5 n8n Community Node and HTTP Workflow
 
 [![CI](https://github.com/BeatAPI/n8n-nodes-kling-4-5/actions/workflows/ci.yml/badge.svg)](https://github.com/BeatAPI/n8n-nodes-kling-4-5/actions/workflows/ci.yml)
-[![Powered by BeatAPI](https://img.shields.io/badge/Powered%20by-BeatAPI-1258ff?style=flat-square)](https://beatapi.io/kling-4.5-api)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](LICENSE)
 
-**[Kling 4.5 Preview API Page](https://beatapi.io/kling-4.5-api) ([中文](https://beatapi.io/zh/kling-4.5-api) · [日本語](https://beatapi.io/ja/kling-4.5-api)) · [Prompt Gallery](https://beatapi.io/kling-4-5-prompts) ([中文](https://beatapi.io/zh/kling-4-5-prompts)) · [Awesome Prompts](https://github.com/BeatAPI/awesome-kling-4-5-prompts) · [API Reference](https://beatapi.io/docs/api-reference/video-api/kling-v4-5-preview) · [What Is Kling 4.5 Preview?](https://beatapi.io/blog/what-is-kling-4-5-preview) · [API Starter Kit](https://github.com/BeatAPI/kling-4-5-api) · [MCP Server](https://github.com/BeatAPI/kling-4-5-mcp) · [ComfyUI Nodes](https://github.com/BeatAPI/kling-4-5-comfyui)**
+Kling 4.5 is Kuaishou's video generation model for 4–45 second clips with synchronized stereo audio and first- and last-frame control.
 
-Official **n8n community node** (`BeatAPI Kling 4.5 Preview`) and **zero-install native HTTP workflow template** for automating live **Kling 4.5 Preview** (`kling-v4.5-preview`) via BeatAPI (`POST https://api.beatapi.io/v1/videos/tasks`).
+Use the community node in self-hosted n8n or import the native HTTP workflow in n8n Cloud to submit and poll video jobs.
+
+[Kling 4.5 API](https://beatapi.io/kling-4.5-api) · [Kling 4.5 video examples and prompts](https://beatapi.io/kling-4-5-prompts) · [API pricing](https://beatapi.io/pricing) · [Kling 4.5 API reference](https://beatapi.io/docs/api-reference/video-api/kling-v4-5-preview)
+
+[Create an API key](https://beatapi.io/dashboard/apikeys)
 
 ## Supported Operations
 
@@ -24,12 +27,12 @@ Official **n8n community node** (`BeatAPI Kling 4.5 Preview`) and **zero-install
 
 ## Included n8n Workflows
 
-- [`workflows/quickstart-workflow.json`](workflows/quickstart-workflow.json) — Manual Trigger → `BeatAPI Kling 4.5 Preview` community node (8s 1080p with synced stereo audio).
-- [`workflows/kling-4-5-native-http-workflow.json`](workflows/kling-4-5-native-http-workflow.json) — **Works on n8n Cloud & self-hosted without installing custom packages**: uses built-in `HTTP Request` + `Wait` + `If` nodes with `Idempotency-Key`, transient `429/5xx` retry backoff, deadline guards, and automatic task polling.
+- [`workflows/quickstart-workflow.json`](workflows/quickstart-workflow.json) - Manual Trigger → `BeatAPI Kling 4.5` community node (8s 1080p with synced stereo audio).
+- [`workflows/kling-4-5-native-http-workflow.json`](workflows/kling-4-5-native-http-workflow.json) - **Works on n8n Cloud & self-hosted without installing custom packages**: uses built-in `HTTP Request` + `Wait` + `If` nodes with `Idempotency-Key`, transient `429/5xx` retry backoff, deadline guards, and automatic task polling.
 
-## Verified Live BeatAPI Pricing
+## Kling 4.5 pricing
 
-Billed per output second. Synced stereo audio (`generate_audio`), aspect ratio, and frame inputs add **$0**. Failed or moderated jobs are **100% automatically refunded**. See [beatapi.io/pricing](https://beatapi.io/pricing).
+Billed per output second. Synced stereo audio (`generate_audio`), aspect ratio, and frame inputs add **$0**. Failed or moderated jobs are **100% automatically refunded**. See [API pricing](https://beatapi.io/pricing).
 
 | Model / Spec | Resolution | Per Second | 8s Clip | Notes |
 | --- | --- | ---: | ---: | --- |
@@ -48,7 +51,7 @@ cd n8n-nodes-kling-4-5
 npm install && npm test
 ```
 
-Link or install the compiled package in your n8n custom nodes folder (`~/.n8n/custom`), restart n8n, and configure the **BeatAPI API** credential with your key from [beatapi.io/dashboard/apikeys](https://beatapi.io/dashboard/apikeys).
+Link or install the compiled package in your n8n custom nodes folder (`~/.n8n/custom`), restart n8n, and configure the **BeatAPI API** credential with your key from [API key dashboard](https://beatapi.io/dashboard/apikeys).
 
 ### Option B: n8n Cloud (Zero Package Install)
 
@@ -62,17 +65,16 @@ npm test
 
 Runs `tsc` build, copies the node icon, validates `package.json` n8n metadata + `dist/` outputs (`tests/verify-package.mjs`), and executes the native HTTP workflow state-machine test suite (`tests/native-workflow.test.mjs`).
 
-## Related BeatAPI Projects & Resources
-
-- **Kling 4.5 Preview Product Page & Playground:** [beatapi.io/kling-4.5-api](https://beatapi.io/kling-4.5-api) · [中文](https://beatapi.io/zh/kling-4.5-api) · [日本語](https://beatapi.io/ja/kling-4.5-api)
-- **Kling 4.5 Prompt Gallery:** [beatapi.io/kling-4-5-prompts](https://beatapi.io/kling-4-5-prompts) · [中文画廊](https://beatapi.io/zh/kling-4-5-prompts)
-- **Awesome Kling 4.5 Prompts (GitHub):** [BeatAPI/awesome-kling-4-5-prompts](https://github.com/BeatAPI/awesome-kling-4-5-prompts)
-- **What Is Kling 4.5 Preview?:** [beatapi.io/blog/what-is-kling-4-5-preview](https://beatapi.io/blog/what-is-kling-4-5-preview)
-- **API Documentation:** [beatapi.io/docs/api-reference/video-api/kling-v4-5-preview](https://beatapi.io/docs/api-reference/video-api/kling-v4-5-preview) · [beatapi.io/docs](https://beatapi.io/docs)
-- **Python / Node.js / TypeScript / cURL Starter Kit:** [BeatAPI/kling-4-5-api](https://github.com/BeatAPI/kling-4-5-api)
-- **MCP Server (Claude / Cursor / Glama):** [BeatAPI/kling-4-5-mcp](https://github.com/BeatAPI/kling-4-5-mcp)
-- **ComfyUI Custom Nodes:** [BeatAPI/kling-4-5-comfyui](https://github.com/BeatAPI/kling-4-5-comfyui)
-
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT - see [LICENSE](LICENSE).
+
+## Companion repositories
+
+| Repository | Use case |
+| --- | --- |
+| [kling-4-5-api](https://github.com/BeatAPI/kling-4-5-api) | Python client and API examples |
+| [kling-4-5-mcp](https://github.com/BeatAPI/kling-4-5-mcp) | MCP tools for AI assistants |
+| [n8n-nodes-kling-4-5](https://github.com/BeatAPI/n8n-nodes-kling-4-5) | n8n workflow automation |
+| [kling-4-5-comfyui](https://github.com/BeatAPI/kling-4-5-comfyui) | ComfyUI nodes and workflows |
+| [awesome-kling-4-5-prompts](https://github.com/BeatAPI/awesome-kling-4-5-prompts) | Prompts and credited video examples |
